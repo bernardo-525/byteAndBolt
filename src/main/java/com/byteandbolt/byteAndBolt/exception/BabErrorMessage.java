@@ -9,7 +9,8 @@ public enum BabErrorMessage {
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "User not Found"),
     EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT, "Email already exists"),
     PASSWORD_ALREADY_EXISTS(HttpStatus.CONFLICT, "Password already exists"),
-
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Invalid credentials"),
+    VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Validation Error"),
     //Generic
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something wrong happened"),
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "Bad request");
