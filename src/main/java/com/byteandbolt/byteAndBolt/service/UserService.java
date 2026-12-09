@@ -6,19 +6,22 @@ import com.byteandbolt.byteAndBolt.entity.UserEntity;
 import com.byteandbolt.byteAndBolt.exception.BabErrorMessage;
 import com.byteandbolt.byteAndBolt.exception.BabException;
 import com.byteandbolt.byteAndBolt.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class UserService {
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     public UserResponseDTO createUser(UserRegisterDTO userDTO) {
-        //Check if the user email already exist
-        System.out.println(userDTO.getEmail());
         List<UserEntity> existingUsers = userRepository.findByEmail(userDTO.getEmail());
         if(!existingUsers.isEmpty()){
             throw new BabException(BabErrorMessage.EMAIL_ALREADY_EXISTS);
@@ -26,11 +29,8 @@ public class UserService {
         UserEntity userEntity = new UserEntity();
         userEntity.setName(userDTO.getName());
         userEntity.setEmail(userDTO.getEmail());
-        userEntity.setPassword(userDTO.getPassword());
-        userEntity.setCreatedAt(userDTO.getCreatedAt());
-
+        userEntity.setPassword(passwordEncoder.encode(userDTO.getPassword()));
         UserEntity savedUser = userRepository.save(userEntity);
-
         UserResponseDTO responseDTO = new UserResponseDTO();
         responseDTO.setName(savedUser.getName());
         responseDTO.setEmail(savedUser.getEmail());
