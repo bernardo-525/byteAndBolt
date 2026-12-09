@@ -1,5 +1,6 @@
 package com.byteandbolt.byteAndBolt.service;
 
+import com.byteandbolt.byteAndBolt.DTOs.UserLoginDTO;
 import com.byteandbolt.byteAndBolt.DTOs.UserRegisterDTO;
 import com.byteandbolt.byteAndBolt.DTOs.UserResponseDTO;
 import com.byteandbolt.byteAndBolt.entity.UserEntity;
@@ -37,6 +38,18 @@ public class UserService {
         responseDTO.setCreatedAt(savedUser.getCreatedAt());
 
         return responseDTO;
+    }
+
+    public String login (UserLoginDTO userDTO) {
+        List<UserEntity> existingUsers = userRepository.findByEmail(userDTO.getEmail());
+        if(existingUsers.isEmpty()){
+            throw new BabException(BabErrorMessage.INVALID_CREDENTIALS);
+        }
+        UserEntity userEntity = existingUsers.get(0);
+        if(!passwordEncoder.matches(userDTO.getPassword(), userEntity.getPassword())){
+            throw new BabException(BabErrorMessage.INVALID_CREDENTIALS);
+        }
+        return "Login successful";
     }
 
 
